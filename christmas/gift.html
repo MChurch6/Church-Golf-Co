@@ -6,15 +6,29 @@ main{position:relative;width:min(90vw,470px);padding:62px 0 32px}button,a{font:i
 small{font: bold 11px Arial;letter-spacing:4px;color:#f4cf89}
 h1{font:italic clamp(34px,9vw,53px) Georgia;margin:12px 0 28px;letter-spacing:-1.5px}
 #gift{width:min(77vw,43svh,366px);padding:0;min-width:225px}
-#box{display:block;position:relative;aspect-ratio:1.15;margin:30% 0 32px;background-color:var(--paper);border-radius:6px;box-shadow:inset 0 1px 3px #fff9,inset 0 -15px 25px #0004,0 28px 40px #0006}
-#box:before,#box:after{content:'';position:absolute;background:linear-gradient(90deg,#aa621e,#ffe9a0 9%,#cb8328 19%,#ffe398 70%,#fff6c0 92%,#af7126);box-shadow:0 4px 6px #0005;inset:0 42%}
-#box:before{inset:41% 0;background:linear-gradient(#a26021,#fff1b0 10%,#d69437 32%,#ffeb9b 85%,#b47526)}
+#box{display:block;position:relative;aspect-ratio:1.15;margin:30% 0 32px;border-radius:6px;box-shadow:inset 0 1px 3px #fff9,inset 0 -15px 25px #0004,0 28px 40px #0006}
+.band{content:'';position:absolute;background:linear-gradient(90deg,#aa621e,#ffe9a0 9%,#cb8328 19%,#ffe398 70%,#fff6c0 92%,#af7126);box-shadow:0 4px 6px #0005;inset:0 42%}
+.across{inset:41% 0;background:linear-gradient(#a26021,#fff1b0 10%,#d69437 32%,#ffeb9b 85%,#b47526)}
 svg{position:absolute;left:7%;top:-34%;width:86%;z-index:2;filter:drop-shadow(0 7px 5px #0005);transition:.6s}
 #tag{position:absolute;z-index:3;left:13%;width:74%;top:37%;background:#fff7df;color:#4c281a;padding:6% 0 8%;box-shadow:0 6px 12px #0006;outline:1px solid #c59853;outline-offset:-6px;transform:rotate(-7deg);font:italic clamp(23px,6vw,31px) Georgia;border-radius:5px}
 #tag:before{content:'';display:block;width:8px;height:8px;border:3px solid #ca9647;background:#54311a;margin:auto auto 5%;border-radius:50%}
 #tag:after{content:'';position:absolute;bottom:82%;height:100%;border-left:2px solid #f5d890;transform-origin:bottom;transform:rotate(6deg)}
 #tag small{display:block;color:#95632e;margin-bottom:4%}
-#box{transition:.55s}.opening #box{transform:translateY(65px) scale(.72);opacity:0}.opening svg{transform:translateY(-180px) rotate(30deg)}
+#box{perspective:1100px;pointer-events:auto}
+.fold{position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none}
+.fold:before,.fold:after{content:"";position:absolute;inset:0;clip-path:var(--cut);backface-visibility:hidden;border-radius:5px}
+.fold:before{background:linear-gradient(var(--light),#fff2,transparent 18%,#0003 50%,#0006),var(--print) 0 0/78px,var(--paper);box-shadow:inset 0 0 10px #0004}
+.fold:after{background:linear-gradient(var(--light),#ead5af,#fff9e4 29%,#c7ae85 55%);transform:rotateY(180deg) scaleX(-1)}
+.left{--cut:inset(0 49.8% 0 0);--light:90deg;transform-origin:left}
+.right{--cut:inset(0 0 0 49.8%);--light:270deg;transform-origin:right}
+.bottom{--cut:polygon(0 100%,50% 44%,100% 100%);--light:0deg;transform-origin:bottom}
+.top{--cut:polygon(0 0,100% 0,50% 57%);--light:180deg;transform-origin:top}
+#earL,#earR,svg rect{transform-origin:150px 84px}
+#stage{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:3}
+#stage #box{position:absolute;margin:0;pointer-events:none}
+#stage #tag{font-style:italic}
+#gift:disabled{color:inherit}
+
 #ticket{position:relative;aspect-ratio:1.65;box-shadow:0 16px 44px #0006;border-radius:14px;overflow:hidden}
 canvas{width:100%;display:block;touch-action:none}#foil{position:absolute;inset:0;transition:opacity .32s;cursor:crosshair}
 .win #foil{opacity:0;pointer-events:none}.win #ticket{animation:flip 1.2s ease both}
@@ -27,9 +41,12 @@ i{position:fixed;top:-5vh;pointer-events:none;animation:fall linear infinite;col
 <button id=sound>Sound on</button>
 <main><small>✦　 CHRISTMAS 　✦</small><h1 id=heading>A gift for you</h1>
 <button id=gift><span id=box>
+<span class="fold left"></span><span class="fold right"></span>
+<span class="fold bottom"></span><span class="fold top"></span>
+<span class="band across"></span><span class="band vertical"></span>
 <svg viewBox="0 0 300 148" aria-hidden="true"><defs><linearGradient id=g x2="0.2" y2="1"><stop stop-color="#a85b18"/><stop offset=".21" stop-color="#ffe9a3"/><stop offset=".52" stop-color="#dd942e"/><stop offset=".8" stop-color="#fff0ae"/><stop offset="1" stop-color="#99521b"/></linearGradient>
 <g id=loop fill="url(#g)"><path d="M150 84Q85 103 38 110L73 124 67 148Q134 121 150 84"/><path d="M150 85C99 13 20 -38 8 44S92 101 150 85"/><path fill="#87420d" d="M139 85Q19 33 19 68T139 85"/><path d="M140 85Q9 34 22 78Q31 52 140 85"/></g></defs>
-<use href="#loop"/><use href="#loop" transform="translate(300) scale(-1 1)"/><rect x="126" y="59" width="48" height="47" rx="13" fill="url(#g)"/></svg>
+<g id="earL"><use href="#loop"/></g><g id="earR"><use href="#loop" transform="translate(300) scale(-1 1)"/></g><rect x="126" y="59" width="48" height="47" rx="13" fill="url(#g)"/></svg>
 <span id=tag><small>FOR</small><span id=who></span></span></span>Tap to unwrap</button>
 <section id=card hidden><div id=ticket><canvas id=gold width=990 height=600 aria-hidden=true></canvas><canvas id=foil width=990 height=600></canvas></div>
 <p id=hint>Rub the foil with your finger</p><button id=skip>Reveal without scratching</button>
@@ -46,7 +63,7 @@ let t=tile.getContext('2d');t.fillStyle=['#ebcf7a','#ffdfb0','#d8f6ff'][theme];t
 for(let j=0;j<4;j++){let x=40+j%2*80,y=40+80*Math.floor(j/2);if(j==1||j==2){t.fillText('✧',x,y+18,30);continue}
 if(!theme){t.beginPath();for(let k=0;k<3;k++){t.moveTo(x,y-32+k*14);t.lineTo(x-15-k*4,y+k*14);t.lineTo(x+15+k*4,y+k*14)}t.fill();t.fillRect(x-3,y+26,6,8)}
 else t.fillText(theme==1?'★':'❄',x,y+19)}
-box.style.backgroundImage='url('+tile.toDataURL()+')';box.style.backgroundSize='78px'
+box.style.setProperty('--print','url('+tile.toDataURL()+')')
 for(let j=0;j<75;j++){let e=document.createElement('i');e.textContent=j%7?'•':'✦';e.style.cssText='left:'+rand()*98+'%;opacity:'+rand()*.72+';font-size:'+(7+rand()*13)+'px;animation-duration:'+(7+rand()*16)+'s;animation-delay:-'+rand()*24+'s';document.body.prepend(e)}
 let ac,mute=false
 sound.onclick=()=>{mute=!mute;sound.textContent=mute?'Sound off':'Sound on';if(ac)mute?ac.suspend():ac.resume()}
@@ -66,7 +83,43 @@ save.href=gold.toDataURL()
 let f=paint(foil,['#adb4c0','#fffeef','#c0c4cf','#fff','#a7afba'])
 for(let j=0;j<65000;j++){f.fillStyle=rand()<.5?'#fff6':'#50546a33';f.fillRect(rand()*990,rand()*600,2,2)}
 f.fillStyle='#303743';f.font='80px Georgia';f.fillText('❄',495,204);f.font='italic 86px Georgia';f.fillText('Scratch here',495,339);f.font='38px Georgia';f.fillText('✦   ✦   ✦',495,454)
-gift.onclick=()=>{gift.disabled=true;try{ac=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}fx(0,.85);gift.className='opening';setTimeout(()=>{gift.hidden=true;card.hidden=false;heading.textContent=person;fx(1200,.6)},560)}
+gift.onclick=()=>{
+ gift.disabled=true
+ try{ac=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}
+ const r=box.getBoundingClientRect(),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+ const stage=document.createElement('div')
+ stage.id='stage';stage.setAttribute('aria-hidden','true')
+ document.body.append(stage)
+ Object.assign(box.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'})
+ stage.append(box)
+ gift.hidden=true;card.hidden=false;heading.textContent=person
+ if(reduced){stage.remove();fx(1200,.6);return}
+ card.inert=true
+ const play=(el,frames,duration,delay=0)=>el.animate(frames,{duration,delay,fill:'both',easing:'cubic-bezier(.42,0,.2,1)'})
+ const move=(sel,frames,time,delay)=>play(box.querySelector(sel),frames.map(transform=>({transform})),time,delay)
+ const t=ticket.getBoundingClientRect()
+ const start='translate('+(r.left+r.width/2-t.left-t.width/2)+'px,'+(r.top+r.height/2-t.top-t.height/2)+'px) scale('+(.91*r.width/t.width)+')'
+ play(ticket,[{transform:start},{transform:'translate(0,0) scale(1.025)',offset:.84},{transform:'none'}],700,1660)
+ for(const el of [heading,hint,skip])play(el,[{opacity:0},{opacity:1}],400,1910)
+ fx(0,.46)
+ for(const [side,d] of [['L',-1],['R',1]]){
+  move('#ear'+side,['none','scale(1.1,.8)','translate('+d*65+'px,12px) scale(1.12,.27)','translate('+d*390+'px,-35px) scale(1.6,.07)'],620,0)
+ }
+ box.querySelector('svg').style.overflow='visible'
+ move('svg rect',['none','rotate(20deg) scale(.7)','scale(0)'],330,120)
+ move('#tag',['rotate(-7deg)','translateY(5%) rotate(5deg)','translate(90vw,55vh) rotate(85deg)'],710,90)
+ move('.vertical',['none','translateY(6%) scaleX(.82)','translateY(-120vh) rotate(-15deg)'],590,235)
+ move('.across',['none','translateX(5%) scaleY(.83)','translateX(-120vw) rotate(12deg)'],590,340)
+ play(box,[{boxShadow:getComputedStyle(box).boxShadow},{boxShadow:'none'}],380,870)
+ for(const [side,axis,sign,delay] of [['top','X',1,760],['bottom','X',-1,983],['left','Y',-1,1200],['right','Y',1,1320]]){
+  const flap=box.querySelector('.'+side)
+  const turn=n=>'rotate'+axis+'('+sign*n+'deg)'
+  play(flap,[{transform:turn(0)},{transform:turn(50),offset:.38},{transform:turn(151),offset:.78},{transform:turn(178)}],640,delay)
+  play(flap,[{opacity:1},{opacity:0}],230,delay+475)
+  setTimeout(()=>fx(0,.42),delay)
+ }
+ setTimeout(()=>{stage.remove();card.inert=false;fx(1200,.7)},2130)
+}
 let done=false,last,stamp=0
 function win(){if(done)return;done=true;card.className='win';skip.hidden=true;hint.hidden=true;heading.textContent='Your golden ticket';gold.setAttribute('aria-hidden','false');gold.setAttribute('aria-label',person+' '+prize+' Valid throughout 2027');actions.hidden=false
 ;[1050,1579,2112].forEach((n,j)=>setTimeout(()=>fx(n,1.4),j*100))
