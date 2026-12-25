@@ -15,10 +15,12 @@ svg{position:absolute;left:7%;top:-34%;width:86%;z-index:2;filter:drop-shadow(0 
 #tag:after{content:'';position:absolute;bottom:82%;height:100%;border-left:2px solid #f5d890;transform-origin:bottom;transform:rotate(6deg)}
 #tag small{display:block;color:#95632e;margin-bottom:4%}
 #box{perspective:1100px;pointer-events:auto}
-.fold{position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none}
-.fold:before,.fold:after{content:"";position:absolute;inset:0;clip-path:var(--cut);backface-visibility:hidden;border-radius:5px}
-.fold:before{background:linear-gradient(var(--light),#fff2,transparent 18%,#0003 50%,#0006),var(--print) 0 0/78px,var(--paper);box-shadow:inset 0 0 10px #0004}
-.fold:after{background:linear-gradient(var(--light),#ead5af,#fff9e4 29%,#c7ae85 55%);transform:rotateY(180deg) scaleX(-1)}
+.fold{position:absolute;inset:0;pointer-events:none;clip-path:var(--cut);border-radius:5px;
+background:linear-gradient(var(--light),#fff2,transparent 18%,#0003 50%,#0006),var(--print) 0 0/78px,var(--paper);
+box-shadow:inset 0 0 10px #0004}
+.fold:after{content:"";position:absolute;inset:0;opacity:var(--inside,0);background:linear-gradient(var(--light),#b9915d,#fff3d6 8%,#e7cfaa 30%,#fff2d8 53%,#b38f60)}
+#motion{position:absolute;left:8px;top:10px;font:14px Arial;z-index:4}
+#stage #box{perspective:900px}
 .left{--cut:inset(0 49.8% 0 0);--light:90deg;transform-origin:left}
 .right{--cut:inset(0 0 0 49.8%);--light:270deg;transform-origin:right}
 .bottom{--cut:polygon(0 100%,50% 44%,100% 100%);--light:0deg;transform-origin:bottom}
@@ -38,7 +40,7 @@ i{position:fixed;top:-5vh;pointer-events:none;animation:fall linear infinite;col
 @keyframes fall{to{transform:translateY(110vh) rotate(150deg)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<button id=sound>Sound on</button>
+<button id=motion>Animation on</button><button id=sound>Sound on</button>
 <main><small>✦　 CHRISTMAS 　✦</small><h1 id=heading>A gift for you</h1>
 <button id=gift><span id=box>
 <span class="fold left"></span><span class="fold right"></span>
@@ -47,7 +49,7 @@ i{position:fixed;top:-5vh;pointer-events:none;animation:fall linear infinite;col
 <svg viewBox="0 0 300 148" aria-hidden="true"><defs><linearGradient id=g x2="0.2" y2="1"><stop stop-color="#a85b18"/><stop offset=".21" stop-color="#ffe9a3"/><stop offset=".52" stop-color="#dd942e"/><stop offset=".8" stop-color="#fff0ae"/><stop offset="1" stop-color="#99521b"/></linearGradient>
 <g id=loop fill="url(#g)"><path d="M150 84Q85 103 38 110L73 124 67 148Q134 121 150 84"/><path d="M150 85C99 13 20 -38 8 44S92 101 150 85"/><path fill="#87420d" d="M139 85Q19 33 19 68T139 85"/><path d="M140 85Q9 34 22 78Q31 52 140 85"/></g></defs>
 <g id="earL"><use href="#loop"/></g><g id="earR"><use href="#loop" transform="translate(300) scale(-1 1)"/></g><rect x="126" y="59" width="48" height="47" rx="13" fill="url(#g)"/></svg>
-<span id=tag><small>FOR</small><span id=who></span></span></span>Tap to unwrap</button>
+<span id=tag><small>FOR</small><span id=who></span></span></span>Tap the bow to unwrap</button>
 <section id=card hidden><div id=ticket><canvas id=gold width=990 height=600 aria-hidden=true></canvas><canvas id=foil width=990 height=600></canvas></div>
 <p id=hint>Rub the foil with your finger</p><button id=skip>Reveal without scratching</button>
 <div id=actions hidden><a id=save download="Christmas-token.png">Save token</a><button onclick="location.reload()">↻ Replay</button></div></section></main>
@@ -83,47 +85,54 @@ save.href=gold.toDataURL()
 let f=paint(foil,['#adb4c0','#fffeef','#c0c4cf','#fff','#a7afba'])
 for(let j=0;j<65000;j++){f.fillStyle=rand()<.5?'#fff6':'#50546a33';f.fillRect(rand()*990,rand()*600,2,2)}
 f.fillStyle='#303743';f.font='80px Georgia';f.fillText('❄',495,204);f.font='italic 86px Georgia';f.fillText('Scratch here',495,339);f.font='38px Georgia';f.fillText('✦   ✦   ✦',495,454)
+let reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+function labelMotion(){motion.textContent=reduced?'Animation off':'Animation on';motion.setAttribute('aria-pressed',String(!reduced))}
+labelMotion()
+motion.onclick=()=>{reduced=!reduced;labelMotion()}
+window.addEventListener('hashchange',()=>location.reload())
 gift.onclick=()=>{
+ motion.hidden=true
  gift.disabled=true
  try{ac=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}
- const r=box.getBoundingClientRect(),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+ const r=box.getBoundingClientRect()
  const stage=document.createElement('div')
  stage.id='stage';stage.setAttribute('aria-hidden','true')
  document.body.append(stage)
  Object.assign(box.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'})
  stage.append(box)
  gift.hidden=true;card.hidden=false;heading.textContent=person
- if(reduced){stage.remove();fx(1200,.6);return}
+ if(reduced||!box.animate){stage.remove();fx(1200,.6);return}
  card.inert=true
  const play=(el,frames,duration,delay=0)=>el.animate(frames,{duration,delay,fill:'both',easing:'cubic-bezier(.42,0,.2,1)'})
  const move=(sel,frames,time,delay)=>play(box.querySelector(sel),frames.map(transform=>({transform})),time,delay)
  const t=ticket.getBoundingClientRect()
  const start='translate('+(r.left+r.width/2-t.left-t.width/2)+'px,'+(r.top+r.height/2-t.top-t.height/2)+'px) scale('+(.91*r.width/t.width)+')'
- play(ticket,[{transform:start},{transform:'translate(0,0) scale(1.025)',offset:.84},{transform:'none'}],700,1660)
- for(const el of [heading,hint,skip])play(el,[{opacity:0},{opacity:1}],400,1910)
+ play(ticket,[{transform:start},{transform:'translate(0,0) scale(1.025)',offset:.84},{transform:'none'}],800,2730)
+ for(const el of [heading,hint,skip])play(el,[{opacity:0},{opacity:1}],420,2980)
  fx(0,.46)
  for(const [side,d] of [['L',-1],['R',1]]){
-  move('#ear'+side,['none','scale(1.1,.8)','translate('+d*65+'px,12px) scale(1.12,.27)','translate('+d*390+'px,-35px) scale(1.6,.07)'],620,0)
+  move('#ear'+side,['none','scale(1.1,.8)','translate('+d*65+'px,12px) scale(1.12,.27)','translate('+d*390+'px,-35px) scale(1.6,.07)'],860,0)
  }
  box.querySelector('svg').style.overflow='visible'
- move('svg rect',['none','rotate(20deg) scale(.7)','scale(0)'],330,120)
- move('#tag',['rotate(-7deg)','translateY(5%) rotate(5deg)','translate(90vw,55vh) rotate(85deg)'],710,90)
- move('.vertical',['none','translateY(6%) scaleX(.82)','translateY(-120vh) rotate(-15deg)'],590,235)
- move('.across',['none','translateX(5%) scaleY(.83)','translateX(-120vw) rotate(12deg)'],590,340)
- play(box,[{boxShadow:getComputedStyle(box).boxShadow},{boxShadow:'none'}],380,870)
- for(const [side,axis,sign,delay] of [['top','X',1,760],['bottom','X',-1,983],['left','Y',-1,1200],['right','Y',1,1320]]){
+ move('svg rect',['none','rotate(20deg) scale(.7)','scale(0)'],460,180)
+ move('#tag',['rotate(-7deg)','translateY(5%) rotate(5deg)','translate(90vw,55vh) rotate(85deg)'],950,130)
+ move('.vertical',['none','translateY(6%) scaleX(.82)','translateY(-120vh) rotate(-15deg)'],790,380)
+ move('.across',['none','translateX(5%) scaleY(.83)','translateX(-120vw) rotate(12deg)'],800,510)
+ play(box,[{boxShadow:getComputedStyle(box).boxShadow},{boxShadow:'none'}],570,1350)
+ for(const [side,axis,sign,delay] of [['top','X',1,1130],['bottom','X',-1,1500],['left','Y',-1,1880],['right','Y',1,2170]]){
   const flap=box.querySelector('.'+side)
   const turn=n=>'rotate'+axis+'('+sign*n+'deg)'
-  play(flap,[{transform:turn(0)},{transform:turn(50),offset:.38},{transform:turn(151),offset:.78},{transform:turn(178)}],640,delay)
-  play(flap,[{opacity:1},{opacity:0}],230,delay+475)
+  play(flap,[{transform:turn(0)},{transform:turn(50),offset:.38},{transform:turn(151),offset:.78},{transform:turn(178)}],910,delay)
+  play(flap,[{'--inside':'0'},{'--inside':'1'}],1,delay+424)
+  play(flap,[{opacity:1},{opacity:0}],420,delay+820)
   setTimeout(()=>fx(0,.42),delay)
  }
- setTimeout(()=>{stage.remove();card.inert=false;fx(1200,.7)},2130)
+ setTimeout(()=>{stage.remove();card.inert=false;fx(1200,.7)},3450)
 }
 let done=false,last,stamp=0
 function win(){if(done)return;done=true;card.className='win';skip.hidden=true;hint.hidden=true;heading.textContent='Your golden ticket';gold.setAttribute('aria-hidden','false');gold.setAttribute('aria-label',person+' '+prize+' Valid throughout 2027');actions.hidden=false
 ;[1050,1579,2112].forEach((n,j)=>setTimeout(()=>fx(n,1.4),j*100))
-if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
+if(reduced)return
 for(let j=0;j<78;j++){let e=document.createElement('b');e.style.cssText='position:fixed;left:50%;top:50%;pointer-events:none;width:7px;height:14px;background:'+['#ffd978','#fff','#ef4864'][j%3];document.body.append(e);let x=rand()*120-60;e.animate([{transform:'scale(0)'},{transform:'translate('+x+'vw,-'+rand()*55+'vh) rotate(320deg)',offset:.36},{transform:'translate('+x*1.4+'vw,60vh) rotate(970deg)',opacity:0}],1500+rand()*1000).onfinish=()=>e.remove()}}
 skip.onclick=win
 f.globalCompositeOperation='destination-out';f.lineCap='round';f.lineWidth=142
